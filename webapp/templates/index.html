@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Test Automator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0d0f14;
+    --surface:   #141720;
+    --border:    #1e2330;
+    --accent:    #4f8fff;
+    --accent2:   #7c3aed;
+    --green:     #22c55e;
+    --red:       #ef4444;
+    --text:      #e2e8f0;
+    --muted:     #64748b;
+    --mono:      'Space Mono', monospace;
+    --sans:      'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 20px;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(79,143,255,0.12), transparent),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(124,58,237,0.08), transparent);
+  }
+
+  /* Header */
+  header { text-align: center; margin-bottom: 48px; }
+
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    border: 1px solid rgba(79,143,255,0.3);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 14px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    width: 100%;
+    max-width: 560px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+  }
+
+  /* Steps */
+  .step-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section { margin-bottom: 28px; }
+
+  /* File Drop Zone */
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 36px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    background: rgba(255,255,255,0.01);
+  }
+
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(79,143,255,0.05);
+  }
+
+  .drop-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .drop-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .drop-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .drop-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .file-selected {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: rgba(34,197,94,0.08);
+    border: 1px solid rgba(34,197,94,0.2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--green);
+    font-family: var(--mono);
+  }
+
+  .file-selected.show { display: flex; }
+
+  /* Feature name input */
+  .input-field {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-field:focus { border-color: var(--accent); }
+  .input-field::placeholder { color: var(--muted); }
+
+  /* Framework Toggle */
+  .toggle-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .toggle-option {
+    position: relative;
+  }
+
+  .toggle-option input { display: none; }
+
+  .toggle-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 16px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.02);
+  }
+
+  .toggle-label:hover {
+    border-color: var(--accent);
+    background: rgba(79,143,255,0.05);
+  }
+
+  .toggle-option input:checked + .toggle-label {
+    border-color: var(--accent);
+    background: rgba(79,143,255,0.1);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .fw-icon { font-size: 24px; }
+  .fw-name { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--text); }
+  .fw-desc { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.4; }
+
+  /* Submit Button */
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  .submit-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(79,143,255,0.35);
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    display: none;
+    margin-top: 24px;
+    padding: 20px;
+    background: rgba(79,143,255,0.05);
+    border: 1px solid rgba(79,143,255,0.15);
+    border-radius: 10px;
+  }
+
+  .progress-wrap.show { display: block; }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+
+  .progress-label { color: var(--text); font-weight: 500; }
+  .progress-pct   { font-family: var(--mono); color: var(--accent); font-size: 12px; }
+
+  .progress-bar-bg {
+    background: var(--border);
+    border-radius: 999px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-status {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  /* Error */
+  .error-box {
+    display: none;
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 8px;
+    color: var(--red);
+    font-size: 13px;
+    font-family: var(--mono);
+  }
+
+  .error-box.show { display: block; }
+
+  /* Success */
+  .success-box {
+    display: none;
+    margin-top: 16px;
+    padding: 20px;
+    background: rgba(34,197,94,0.06);
+    border: 1px solid rgba(34,197,94,0.2);
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  .success-box.show { display: block; }
+  .success-box h3 { color: var(--green); font-size: 15px; margin-bottom: 6px; }
+  .success-box p  { color: var(--muted); font-size: 12px; font-family: var(--mono); margin-bottom: 16px; }
+
+  .download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: var(--green);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .download-btn:hover { background: #16a34a; transform: translateY(-1px); }
+
+  /* Pipeline diagram */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 32px 0 0;
+    flex-wrap: wrap;
+  }
+
+  .pipe-step {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .pipe-arrow { color: var(--accent); font-size: 14px; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.4; }
+  }
+
+  .pulsing { animation: pulse 1.5s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">⚡ AI-Powered QA Tool</div>
+  <h1>AI Test Automator</h1>
+  <p class="subtitle">Upload your Excel test cases, choose a framework, and get production-ready automation scripts instantly.</p>
+  <div class="pipeline">
+    <span class="pipe-step">📊 Excel Test Cases</span>
+    <span class="pipe-arrow">→</span>
+    <span class="pipe-step">🤖 AI Generation</span>
+    <span class="pipe-arrow">→</span>
+    <span class="pipe-step">📦 ZIP Download</span>
+  </div>
+</header>
+
+<div class="card">
+
+  <!-- Step 1: Upload -->
+  <div class="section">
+    <div class="step-label">Step 1 — Upload Excel</div>
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="excelFile" accept=".xlsx" />
+      <span class="drop-icon">📋</span>
+      <div class="drop-title">Drop your Excel file here</div>
+      <div class="drop-sub">.xlsx only · max 10MB</div>
+    </div>
+    <div class="file-selected" id="fileSelected">
+      ✅ <span id="fileName">file.xlsx</span>
+    </div>
+  </div>
+
+  <!-- Step 2: Feature name -->
+  <div class="section">
+    <div class="step-label">Step 2 — Feature Name</div>
+    <input type="text" class="input-field" id="featureName"
+           placeholder="e.g. login, search, checkout" />
+  </div>
+
+  <!-- Step 3: Framework -->
+  <div class="section">
+    <div class="step-label">Step 3 — Choose Framework</div>
+    <div class="toggle-group">
+      <div class="toggle-option">
+        <input type="radio" name="framework" id="fw-robot" value="robot" checked />
+        <label class="toggle-label" for="fw-robot">
+          <span class="fw-icon">🤖</span>
+          <span class="fw-name">Robot Framework</span>
+          <span class="fw-desc">Keyword-driven<br>.robot files</span>
+        </label>
+      </div>
+      <div class="toggle-option">
+        <input type="radio" name="framework" id="fw-playwright" value="playwright" />
+        <label class="toggle-label" for="fw-playwright">
+          <span class="fw-icon">🎭</span>
+          <span class="fw-name">Playwright</span>
+          <span class="fw-desc">Python + pytest<br>Page Object Model</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <button class="submit-btn" id="submitBtn" onclick="generateTests()">
+    <span>⚡</span> Generate Automation Scripts
+  </button>
+
+  <!-- Progress -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-header">
+      <span class="progress-label pulsing" id="progressLabel">Generating scripts...</span>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+    <div class="progress-status" id="progressStatus">Reading test cases from Excel...</div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- Success -->
+  <div class="success-box" id="successBox">
+    <h3>✅ Scripts Generated Successfully!</h3>
+    <p id="successMsg">10 test files created and zipped</p>
+    <a class="download-btn" id="downloadBtn" href="#">
+      ⬇ Download ZIP
+    </a>
+  </div>
+
+</div>
+
+<script>
+  const dropZone   = document.getElementById("dropZone");
+  const fileInput  = document.getElementById("excelFile");
+  const fileLabel  = document.getElementById("fileSelected");
+  const fileName   = document.getElementById("fileName");
+  const submitBtn  = document.getElementById("submitBtn");
+  const progressWr = document.getElementById("progressWrap");
+  const progressBar= document.getElementById("progressBar");
+  const progressPct= document.getElementById("progressPct");
+  const progressSt = document.getElementById("progressStatus");
+  const progressLb = document.getElementById("progressLabel");
+  const errorBox   = document.getElementById("errorBox");
+  const successBox = document.getElementById("successBox");
+  const downloadBtn= document.getElementById("downloadBtn");
+
+  // Drag and drop
+  dropZone.addEventListener("dragover",  e => { e.preventDefault(); dropZone.classList.add("drag-over"); });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+  dropZone.addEventListener("drop", e => {
+    e.preventDefault();
+    dropZone.classList.remove("drag-over");
+    const f = e.dataTransfer.files[0];
+    if (f && f.name.endsWith(".xlsx")) {
+      fileInput.files = e.dataTransfer.files;
+      showFile(f.name);
+    }
+  });
+
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files[0]) showFile(fileInput.files[0].name);
+  });
+
+  function showFile(name) {
+    fileName.textContent = name;
+    fileLabel.classList.add("show");
+  }
+
+  function setProgress(pct, status) {
+    progressBar.style.width = pct + "%";
+    progressPct.textContent = pct + "%";
+    progressSt.textContent  = status;
+  }
+
+  async function generateTests() {
+    // Reset
+    errorBox.className  = "error-box";
+    successBox.className= "success-box";
+
+    const file      = fileInput.files[0];
+    const framework = document.querySelector('input[name="framework"]:checked').value;
+    const feature   = document.getElementById("featureName").value || "test_suite";
+
+    if (!file) { showError("Please upload an Excel file first."); return; }
+
+    submitBtn.disabled = true;
+    progressWr.classList.add("show");
+    setProgress(10, "Reading test cases from Excel...");
+
+    // Animate progress while waiting
+    let pct = 10;
+    const messages = [
+      "Analyzing test case structure...",
+      "Sending to AI model...",
+      "Generating automation scripts...",
+      "Creating individual test files...",
+      "Packaging into ZIP...",
+    ];
+    let msgIdx = 0;
+
+    const interval = setInterval(() => {
+      if (pct < 85) {
+        pct += Math.random() * 8;
+        pct  = Math.min(pct, 85);
+        setProgress(Math.round(pct), messages[msgIdx % messages.length]);
+        if (pct % 15 < 8) msgIdx++;
+      }
+    }, 1200);
+
+    try {
+      const formData = new FormData();
+      formData.append("excel_file", file);
+      formData.append("framework",  framework);
+      formData.append("feature",    feature);
+
+      const response = await fetch("/generate", { method: "POST", body: formData });
+
+      clearInterval(interval);
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error || "Generation failed");
+      }
+
+      setProgress(100, "Done!");
+      progressLb.classList.remove("pulsing");
+      progressLb.textContent = "Complete!";
+
+      // Trigger download
+      const blob     = await response.blob();
+      const url      = URL.createObjectURL(blob);
+      const dispHdr  = response.headers.get("Content-Disposition") || "";
+      const zipName  = (dispHdr.match(/filename="?([^"]+)"?/) || [])[1] || "tests.zip";
+
+      downloadBtn.href             = url;
+      downloadBtn.download         = zipName;
+      document.getElementById("successMsg").textContent =
+        `ZIP ready — ${framework === "robot" ? "Robot Framework .robot" : "Playwright .py"} files inside`;
+      successBox.classList.add("show");
+
+    } catch (err) {
+      clearInterval(interval);
+      showError(err.message);
+      progressWr.classList.remove("show");
+    } finally {
+      submitBtn.disabled = false;
+    }
+  }
+
+  function showError(msg) {
+    errorBox.textContent = "⚠ " + msg;
+    errorBox.classList.add("show");
+  }
+</script>
+</body>
+</html>
